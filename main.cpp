@@ -18,13 +18,18 @@ struct SimResult {
 };
 
 // Функция почасового моделирования теплового режима за 7 суток (168 часов)
-SimResult runSimulation(double threshold, double lossRate, double tOut) {
+SimResult runSimulation(double threshold, double lossRate, double tOut, bool printDebug = false) {
     const int TOTAL_HOURS = 168;
     double tRoom = 20.0;
     double minTemp = 0.0;
     double sumTemp = 0.0;
     int coldHours = 0;
     double energy = 0.0;
+
+    if (printDebug) {
+        cout << "--- Контрольный расчёт первых 3 часов (Порог: " << threshold
+            << " C, Потери: " << lossRate * 100 << "%, Улица: " << tOut << " C) ---\n";
+    }
 
     for (int hour = 1; hour <= TOTAL_HOURS; ++hour) {
         bool heaterOn = (tRoom < threshold);
@@ -43,6 +48,16 @@ SimResult runSimulation(double threshold, double lossRate, double tOut) {
             coldHours++;
         }
         sumTemp += tRoom;
+
+        if (printDebug && hour <= 3) {
+            cout << "Час " << hour << ": Обогреватель " << (heaterOn ? "ВКЛ " : "ВЫКЛ")
+                << " | T_комн = " << fixed << setprecision(2) << tRoom
+                << " C | Расход с начала = " << energy << " кВт*ч\n";
+        }
+    }
+
+    if (printDebug) {
+        cout << string(76, '-') << "\n\n";
     }
 
     return { threshold, lossRate * 100.0, tOut, minTemp, sumTemp / TOTAL_HOURS, coldHours, energy };
@@ -52,8 +67,8 @@ int main() {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 
-    SimResult test = runSimulation(20.0, 0.10, -10.0);
-    cout << "Расход энергии: " << test.energy << " кВт*ч\n";
+    // Выполнение контрольного примера для проверки корректности работы программы
+    runSimulation(20.0, 0.10, -10.0, true);
 
     return 0;
 }
