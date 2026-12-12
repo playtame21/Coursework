@@ -84,7 +84,26 @@ int main() {
         }
     }
 
-    cout << "Выполнено экспериментов: " << results.size() << "\n";
+    // Вывод сводной таблицы в консоль
+    cout << left << setw(10) << "Порог(C)"
+        << setw(12) << "Потери(%)"
+        << setw(11) << "Улица(C)"
+        << setw(12) << "T_мин(C)"
+        << setw(12) << "T_ср(C)"
+        << setw(14) << "Хол.часы(<18)"
+        << setw(14) << "Энергия(кВт*ч)" << "\n";
+    cout << string(85, '-') << "\n";
+
+    for (const auto& r : results) {
+        cout << fixed << setprecision(2)
+            << setw(10) << r.threshold
+            << setw(12) << r.lossRate
+            << setw(11) << r.tOut
+            << setw(12) << r.minTemp
+            << setw(12) << r.avgTemp
+            << setw(14) << r.coldHours
+            << setw(14) << r.energy << "\n";
+    }
 
     return 0;
 }
