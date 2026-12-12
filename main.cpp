@@ -17,11 +17,43 @@ struct SimResult {
     double energy;
 };
 
+// Функция почасового моделирования теплового режима за 7 суток (168 часов)
+SimResult runSimulation(double threshold, double lossRate, double tOut) {
+    const int TOTAL_HOURS = 168;
+    double tRoom = 20.0;
+    double minTemp = 0.0;
+    double sumTemp = 0.0;
+    int coldHours = 0;
+    double energy = 0.0;
+
+    for (int hour = 1; hour <= TOTAL_HOURS; ++hour) {
+        bool heaterOn = (tRoom < threshold);
+        double deltaLoss = lossRate * (tOut - tRoom);
+        double deltaHeat = heaterOn ? 3.0 : 0.0;
+
+        tRoom = tRoom + deltaLoss + deltaHeat;
+
+        if (heaterOn) {
+            energy += 2.0;
+        }
+        if (hour == 1 || tRoom < minTemp) {
+            minTemp = tRoom;
+        }
+        if (tRoom < 18.0) {
+            coldHours++;
+        }
+        sumTemp += tRoom;
+    }
+
+    return { threshold, lossRate * 100.0, tOut, minTemp, sumTemp / TOTAL_HOURS, coldHours, energy };
+}
+
 int main() {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 
-    cout << "Моделирование системы автоматического отопления\n";
+    SimResult test = runSimulation(20.0, 0.10, -10.0);
+    cout << "Расход энергии: " << test.energy << " кВт*ч\n";
 
     return 0;
 }
