@@ -67,8 +67,24 @@ int main() {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
 
+    vector<double> thresholds = { 18.0, 20.0, 22.0 };
+    vector<double> lossRates = { 0.05, 0.10 };
+    vector<double> outsideTemps = { -10.0, 0.0, 10.0 };
+
     // Выполнение контрольного примера для проверки корректности работы программы
     runSimulation(20.0, 0.10, -10.0, true);
+
+    // Проведение 18 вычислительных экспериментов
+    vector<SimResult> results;
+    for (double th : thresholds) {
+        for (double lr : lossRates) {
+            for (double tout : outsideTemps) {
+                results.push_back(runSimulation(th, lr, tout));
+            }
+        }
+    }
+
+    cout << "Выполнено экспериментов: " << results.size() << "\n";
 
     return 0;
 }
